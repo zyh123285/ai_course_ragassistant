@@ -1,0 +1,15 @@
+# 本地与 Streamlit Community Cloud 共用的界面/服务配置；不含密钥与本机路径。
+[theme]
+primaryColor = "#2563EB"
+backgroundColor = "#F6F8FC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#17233D"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
+maxUploadSize = 200
+runOnSave = false

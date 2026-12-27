@@ -1,0 +1,32 @@
+# 本地密钥与配置
+.env
+.env.*
+!.env.example
+# Streamlit Cloud 密钥文件绝不能提交；部署时在平台 Secrets 面板填写
+.streamlit/secrets.toml
+.streamlit/secrets.toml.*
+
+# Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+*.pyc
+*.egg-info/
+.venv/
+venv/
+.tmp/
+.pytest_cache/
+.mypy_cache/
+
+# 编辑器与系统文件
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 只忽略用户问答日志/临时产物；云端首启或免重建所需的索引、切块、配图映射必须保留在仓库中
+storage/query_log.jsonl
+storage/query_log*.jsonl
+storage/*.log
+storage/*.tmp
+*.log
+jieba.cache

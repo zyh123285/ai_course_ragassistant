@@ -1,0 +1,202 @@
+[
+  {
+    "id": "q01",
+    "chapter": "第1章 绪论",
+    "question": "《人工智能高级》课程的学分和总学时分别是多少？",
+    "source_file": "第1章-绪论.pptx",
+    "pages": [2],
+    "reference": "p2 基本信息：学分 3，总学时 48（讲授 32、上机 16）。"
+  },
+  {
+    "id": "q02",
+    "chapter": "第1章 绪论",
+    "question": "绪论按任务类型介绍了哪五种学习方式？",
+    "source_file": "第1章-绪论.pptx",
+    "pages": [33],
+    "reference": "p33 1.3.1 任务类型：有监督、无监督、半监督、自监督、弱监督学习。"
+  },
+  {
+    "id": "q03",
+    "chapter": "第2章 全连接网络",
+    "question": "全连接网络中引入隐藏层的目的是什么？",
+    "source_file": "2深度学习-第二章 全连接网络.pptx",
+    "pages": [6],
+    "reference": "p6 2.1.3 隐藏层：引入隐藏层的目的为增强网络的表达能力。"
+  },
+  {
+    "id": "q04",
+    "chapter": "第2章 全连接网络",
+    "question": "分类任务中为什么常把 softmax 与交叉熵损失结合使用？",
+    "source_file": "2深度学习-第二章 全连接网络.pptx",
+    "pages": [39, 40],
+    "reference": "p39–40：softmax 把输出归一化为近似概率分布，交叉熵再衡量预测分布与真实分布的差异。"
+  },
+  {
+    "id": "q05",
+    "chapter": "第3章 卷积神经网络",
+    "question": "卷积神经网络的三个重要思想是什么？",
+    "source_file": "3深度学习-第三章 卷积神经网络.pptx",
+    "pages": [7],
+    "reference": "p7 卷积的三个重要思想：局部连接、权重共享、平移不变性。"
+  },
+  {
+    "id": "q06",
+    "chapter": "第3章 卷积神经网络",
+    "question": "空洞卷积如何扩大感受野？它会明显增加参数量吗？",
+    "source_file": "3深度学习-第三章 卷积神经网络.pptx",
+    "pages": [18],
+    "reference": "p18：在卷积核中插入空洞或加入跳跃采样间隔来扩大感受野，无需增加额外参数量。"
+  },
+  {
+    "id": "q07",
+    "chapter": "第4章 循环网络",
+    "question": "RNN 在长序列上为什么容易出现梯度消失或梯度爆炸？",
+    "source_file": "4深度学习-第四章 循环网络.pptx",
+    "pages": [14],
+    "reference": "p14：权重共享，反向传播连续乘以相同的权重矩阵；特征值小于/大于 1 时梯度指数级减小/增大。"
+  },
+  {
+    "id": "q08",
+    "chapter": "第4章 循环网络",
+    "question": "LSTM 引入了哪三个门？",
+    "source_file": "4深度学习-第四章 循环网络.pptx",
+    "pages": [26],
+    "reference": "p26：遗忘门、输入门、输出门。"
+  },
+  {
+    "id": "q09",
+    "chapter": "第5章 优化算法",
+    "question": "什么是鞍点？",
+    "source_file": "5深度学习-第五章 优化算法.pptx",
+    "pages": [6],
+    "reference": "p6 5.1.2：梯度为零，但既不是局部极大值点也不是局部极小值点的点。"
+  },
+  {
+    "id": "q10",
+    "chapter": "第5章 优化算法",
+    "question": "AdamW 与 Adam 在权重衰减的实现思路上有什么不同？",
+    "source_file": "5深度学习-第五章 优化算法.pptx",
+    "pages": [57, 58],
+    "reference": "p57–58 5.4.6：一种把正则化项梯度加入梯度估计；AdamW 在更新 x 的步骤中再使用正则化项梯度。"
+  },
+  {
+    "id": "q11",
+    "chapter": "第6章 GAN 与扩散模型",
+    "question": "生成对抗网络由哪两个主要组件构成，它们各自做什么？",
+    "source_file": "6深度学习-第六章 生成对抗网络与扩散模型.pptx",
+    "pages": [2],
+    "reference": "p2：生成器接受随机噪声并生成假数据；判别器判断样本来自真实数据还是生成器。"
+  },
+  {
+    "id": "q12",
+    "chapter": "第6章 GAN 与扩散模型",
+    "question": "DDPM 由哪两条参数化马尔可夫链组成，它们各自的作用是什么？",
+    "source_file": "6深度学习-第六章 生成对抗网络与扩散模型.pptx",
+    "pages": [24],
+    "reference": "p24 6.5.1：正向链逐步加高斯噪声，反向链从先验开始学习逐步恢复原始数据分布。"
+  },
+  {
+    "id": "q13",
+    "chapter": "第7章 图神经网络",
+    "question": "DeepWalk 如何学习节点嵌入？",
+    "source_file": "7深度学习-第七章 图神经网络.pptx",
+    "pages": [9],
+    "reference": "p9 7.1.4.1：随机游走生成节点序列，把序列视为文本并用 Skip-Gram 学习节点嵌入。"
+  },
+  {
+    "id": "q14",
+    "chapter": "第7章 图神经网络",
+    "question": "图卷积神经网络（GCN）主要分为哪两大方向？",
+    "source_file": "7深度学习-第七章 图神经网络.pptx",
+    "pages": [22],
+    "reference": "p22 7.3.1.1：谱的 GCN 算法和空间的 GCN 算法。"
+  },
+  {
+    "id": "q15",
+    "chapter": "第8章 Transformer 与 Mamba",
+    "question": "在注意力的数学逻辑中，每个输入首先被映射为哪三个向量？",
+    "source_file": "8深度学习-第八章 Transformer与Mamba_0208.pptx",
+    "pages": [4],
+    "reference": "p4 8.1.2：查询向量 Query、键向量 Key、值向量 Value。"
+  },
+  {
+    "id": "q16",
+    "chapter": "第8章 Transformer 与 Mamba",
+    "question": "Transformer 为什么需要位置编码？位置 Embedding 的维度与什么相同？",
+    "source_file": "8深度学习-第八章 Transformer与Mamba_0208.pptx",
+    "pages": [15],
+    "reference": "p15 8.2.2：Transformer 不采用 RNN，不能利用单词顺序信息；位置 Embedding 的维度与单词 Embedding 相同。"
+  },
+  {
+    "id": "q17",
+    "chapter": "第9章 强化学习",
+    "question": "DQN 用哪三种关键设计来训练深度值函数？",
+    "source_file": "9深度学习-第九章 强化学习.pptx",
+    "pages": [13],
+    "reference": "p13：卷积神经网络逼近行为值函数、经验回放、目标网络处理 TD 偏差。"
+  },
+  {
+    "id": "q18",
+    "chapter": "第9章 强化学习",
+    "question": "Double DQN 使用几个值函数网络，它们分别负责什么？",
+    "source_file": "9深度学习-第九章 强化学习.pptx",
+    "pages": [14],
+    "reference": "p14：两个值函数逼近网络，一个用来选择动作，一个用来评估值函数；用于缓解 Max 操作引入的过优化。"
+  },
+  {
+    "id": "q19",
+    "chapter": "第10章 计算机视觉",
+    "question": "图像分类中精确率（Precision）的定义是什么？",
+    "source_file": "10深度学习-第十章 计算机视觉.pptx",
+    "pages": [14],
+    "reference": "p14：模型预测的正样本数占总正样本数的比例；备注解释为预测为正类的样本中有多少是真正的正类。"
+  },
+  {
+    "id": "q20",
+    "chapter": "第10章 计算机视觉",
+    "question": "YOLOv1 把目标检测看作什么类型的问题，其核心思想是什么？",
+    "source_file": "10深度学习-第十章 计算机视觉.pptx",
+    "pages": [33],
+    "reference": "p33 10.2.7：把目标检测当作回归问题，直接由整张图片预测边界框、置信度和类别概率。"
+  },
+  {
+    "id": "q21",
+    "chapter": "第11章 自然语言处理",
+    "question": "跳字模型和连续词袋模型在生成方向上有什么区别？",
+    "source_file": "11深度学习-第十一章 自然语言处理.pptx",
+    "pages": [19, 20],
+    "reference": "p19–20：跳字模型由中心词生成周围上下文词；连续词袋模型由周围上下文词生成中心词。"
+  },
+  {
+    "id": "q22",
+    "chapter": "第11章 自然语言处理",
+    "question": "负采样是为了解决什么问题？",
+    "source_file": "11深度学习-第十一章 自然语言处理.pptx",
+    "pages": [21],
+    "reference": "p21 11.3.4：跳字模型和连续词袋模型计算梯度时需遍历整个词表，负采样用于降低训练复杂度。"
+  },
+  {
+    "id": "q23",
+    "chapter": "第12章 大模型",
+    "question": "BERT 的两个预训练任务是什么？",
+    "source_file": "12深度学习-第十二章 大模型.pptx",
+    "pages": [6],
+    "reference": "p6 12.1：掩码语言模型和下一句预测。"
+  },
+  {
+    "id": "q24",
+    "chapter": "第12章 大模型",
+    "question": "LoRA 的全称是什么，它利用什么方式进行参数微调？",
+    "source_file": "12深度学习-第十二章 大模型.pptx",
+    "pages": [17],
+    "reference": "p17：low-rank adaptation，利用矩阵低秩分解进行参数微调。"
+  },
+  {
+    "id": "q25",
+    "chapter": "第12章 大模型",
+    "question": "课程中把 RAG 研究范式分为哪三种类型？",
+    "source_file": "12深度学习-第十二章 大模型.pptx",
+    "pages": [31],
+    "reference": "p31：朴素 RAG、高级 RAG、模块化 RAG。"
+  }
+]

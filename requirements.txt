@@ -1,0 +1,31 @@
+# Streamlit Community Cloud（Linux / Python 3.12）与本地 Windows 共用依赖
+# 默认纯 CPU：不安装 torch / sentence-transformers；BGE 向量后端仍是可选增强
+
+# Web 界面与课程文档解析
+streamlit>=1.40.0,<2.0
+python-pptx>=1.0.2,<2.0
+pypdf>=5.0.0,<7.0
+
+# 中文分词、关键词召回与向量召回
+jieba>=0.42.1,<0.43
+rank-bm25>=0.2.2,<0.3
+scikit-learn>=1.5.0,<2.0
+
+# DeepSeek 兼容调用与配置
+openai>=1.40.0,<3.0
+python-dotenv>=1.0.0,<2.0
+
+# 可选联网搜索增强（仅深度模式手动开启；默认免费 ddgs，不需要 GPU/torch）
+# 代码同时兼容旧包名 duckduckgo_search，但默认安装新版 ddgs。
+ddgs>=9.0.0,<10.0
+# 博查 Web Search / Tavily 后端使用 requests 发起 JSON API 请求。
+requests>=2.31.0,<3.0
+
+# 评估结果导出与绘图
+pandas>=2.2.0,<4.0
+matplotlib>=3.8.0,<4.0
+
+# 上述轻量库会安装的数值/持久化基础依赖（显式声明，均不依赖 GPU）
+numpy>=1.26.0,<3.0
+joblib>=1.3.0,<2.0
+protobuf>=4.25.0,<8.0

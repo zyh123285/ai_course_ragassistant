@@ -2,6 +2,8 @@
 
 **——以人工智能高级课程 PPT 答疑为例**
 
+> **GitHub 公开仓库**：<https://github.com/zyh123285/ai_course_ragassistant>（默认分支 `main`）。Streamlit Community Cloud 可直接从该仓库部署，步骤见 [4.3 Streamlit Community Cloud 部署步骤](#43-streamlit-community-cloud-部署步骤)。
+
 一个可在 Windows + PyCharm + CPU 上直接运行的 Python / Streamlit 项目。它会解析 `data/course_ppts/` 中真实的老师课程 PPT（`.pptx` / `.pdf`），建立可追溯的本地检索索引，提取课件配图，再把检索到的原文交给 DeepSeek 生成**有依据、以纯知识结构化讲解呈现、不展示引用来源、可展示相关课件图示**的中文回答。界面支持“快速模式”与“深度推理模式”，后者启用多查询检索、邻页上下文扩展、按问题粒度自适应的深度 Prompt，并可选 `deepseek-reasoner` 展示 `reasoning_content`。深度模式还可手动开启 **Web-RAG 联网搜索增强**（默认关闭）：本地 PPT 仍是主体，联网结果只作内部补充，最终回答不显示网页来源。
 
 > 默认环境不安装 torch。开箱即用的向量召回是 **TF-IDF（字符 n-gram + 词 n-gram）余弦相似度**，关键词召回是 **BM25**，融合重排是 **RRF**；BGE 只作为默认关闭的可选扩展。配图通过 python-pptx 原始位图提取与哈希去重获得，不做 OCR，也不引入 GPU/重型视觉模型。

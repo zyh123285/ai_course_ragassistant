@@ -35,7 +35,7 @@ from .query_rewrite import (
     generative_topic,
     relaxed_generative_queries,
 )
-from .retrieval import RetrievalPipeline
+from .retrieval import RetrievalPipeline, balance_source_hits
 from .web_search import WebSearchOutcome, WebSearchService, build_web_query
 
 
@@ -429,7 +429,10 @@ class RAGService:
         result_lists = [
             self.pipeline.search(query, mode=mode, top_k=top_k) for query in queries
         ]
-        merged_hits = merge_multi_query_hits(result_lists, top_k=top_k)
+        # 多查询 RRF 先在更大的候选集合上融合，再按来源配额重排；否则电子书
+        # 可能因为多个子查询都命中而占满 Top-K，挤掉更重要的老师课件片段。
+        merged_hits = merge_multi_query_hits(result_lists, top_k=max(int(top_k) * 3, int(top_k)))
+        merged_hits = balance_source_hits(merged_hits, top_k=int(top_k))
         hits = (
             expand_neighbor_hits(
                 merged_hits,

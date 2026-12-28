@@ -787,7 +787,7 @@ def _render_index_load_error(error: Exception) -> None:
 
     st.markdown(
         '<div class="hero"><div class="hero-kicker">AI COURSE RAG</div><h1>AI 课程 PPT 智能问答助手</h1>'
-        "<p>索引需要重新生成。请确认 data/course_ppts/ 中有 .pptx 或 .pdf 课程资料。</p></div>",
+        "<p>索引需要重新生成。请确认 data/course_ppts/ 中有 .pptx/.pdf 课件，或 data/course_books/ 中有 .md/.txt/.pdf 电子书资料。</p></div>",
         unsafe_allow_html=True,
     )
     st.error(f"索引加载失败：{error}")
@@ -812,7 +812,7 @@ def main() -> None:
     if _runtime_assets_missing():
         first_run = not _index_signature()
         spinner_text = (
-            "首次运行：正在扫描课程 PPT、切块并构建索引，请稍候…"
+            "首次运行：正在扫描课程 PPT 与电子书、切块并构建索引，请稍候…"
             if first_run
             else "检测到索引或配图资源不完整，正在重建索引与配图，请稍候…"
         )
@@ -820,7 +820,7 @@ def main() -> None:
             ok, message = _rebuild_index_files()
         if not ok:
             st.error(f"自动构建索引失败：{message}")
-            st.info("请确认 data/course_ppts/ 目录中存在可解析的 .pptx / .pdf 文件。旧版 .ppt 请先另存为 .pptx。")
+            st.info("请确认 data/course_ppts/ 中有可解析的 .pptx/.pdf，或 data/course_books/ 中有 .md/.txt/.pdf。旧版 .ppt 请先另存为 .pptx。")
             st.stop()
         st.session_state["index_flash"] = {"level": "success", "message": message}
 
@@ -962,7 +962,7 @@ def main() -> None:
                 "🔄 重建索引",
                 key="advanced_rebuild_index",
                 use_container_width=True,
-                help="重新扫描 data/course_ppts/ 并解析、切块、向量化、提取配图",
+            help="重新扫描 data/course_ppts/ 与 data/course_books/，解析、切块、向量化并提取 PPT 配图",
             ):
                 with st.spinner("正在重新解析课程资料并构建索引…"):
                     ok, message = _rebuild_index_files()

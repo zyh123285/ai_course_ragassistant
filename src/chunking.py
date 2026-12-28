@@ -242,6 +242,7 @@ def chunk_document(
                 title=title,
                 text=piece,
                 pages=covered,
+                source_type="book" if document.source_type == "book" else "ppt",
             )
         )
     return chunks

@@ -46,6 +46,7 @@ class Chunk:
     title: str
     text: str
     pages: list[int] = field(default_factory=list)
+    source_type: str = "ppt"
 
     def __post_init__(self) -> None:
         if not self.pages:
@@ -63,6 +64,7 @@ class Chunk:
             "title": self.title,
             "text": self.text,
             "pages": list(self.pages),
+            "source_type": self.source_type,
         }
 
     @classmethod
@@ -74,6 +76,7 @@ class Chunk:
             title=str(data["title"]),
             text=str(data["text"]),
             pages=[int(p) for p in data.get("pages", [data["page"]])],
+            source_type=str(data.get("source_type") or "ppt"),
         )
 
 
@@ -90,6 +93,7 @@ class RetrievalHit:
     score: float
     rank: int = 0
     score_details: dict[str, float] = field(default_factory=dict)
+    source_type: str = "ppt"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -102,6 +106,7 @@ class RetrievalHit:
             "score": float(self.score),
             "rank": int(self.rank),
             "score_details": {k: float(v) for k, v in self.score_details.items()},
+            "source_type": self.source_type,
         }
 
 

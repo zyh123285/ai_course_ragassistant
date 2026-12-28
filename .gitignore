@@ -30,3 +30,6 @@ storage/*.log
 storage/*.tmp
 *.log
 jieba.cache
+
+# 原始大体积电子书 PDF 只做本地备份，不提交 GitHub、不参与重复索引
+data/course_books_raw/

@@ -31,6 +31,7 @@ def hit_from_chunk(
         score=float(score),
         rank=int(rank),
         score_details=dict(score_details or {}),
+        source_type=chunk.source_type,
     )
 
 

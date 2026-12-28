@@ -1,11 +1,12 @@
-"""命令行重建课程 PPT 索引：python build_index.py"""
+"""命令行重建课程 PPT + 电子书索引：python build_index.py"""
 
 from __future__ import annotations
 
 import sys
 import time
+from pathlib import Path
 
-from src.config import INDEX_DIR, load_environment
+from src.config import BOOK_TEXT_SUFFIXES, COURSE_BOOK_DIR, INDEX_DIR, load_environment
 from src.index import IndexBuildError, build_and_save_index
 
 
@@ -30,7 +31,7 @@ def main() -> int:
         index, report = build_and_save_index()
     except IndexBuildError as exc:
         print(f"[失败] {exc}")
-        print("请确认 data/course_ppts/ 中至少有可解析的 .pptx 或 .pdf 文件。")
+        print("请确认 data/course_ppts/ 中有可解析的 .pptx/.pdf，或 data/course_books/ 中有 .md/.txt/.pdf。")
         return 1
     except Exception as exc:
         print(f"[失败] 未预期错误（{type(exc).__name__}）：{exc}")
@@ -42,7 +43,7 @@ def main() -> int:
     print(f"向量后端：{index.embedding_backend.name.upper()}")
     print(
         f"知识库统计：{stats['file_count']} 个文件"
-        f"（PPTX {stats['pptx_count']}，PDF {stats['pdf_count']}）· "
+        f"（PPTX {stats['pptx_count']}，课件 PDF {stats['pdf_count']}，电子书 {stats.get('book_count', 0)}）· "
         f"{stats['page_count']} 页 · {stats['chunk_count']} 个切块"
     )
     print(
@@ -66,8 +67,32 @@ def main() -> int:
         )
     else:
         print("配图提取：未提取到可用课件配图（图片映射为空）。")
+    book_text_files = sorted(
+        path
+        for path in Path(COURSE_BOOK_DIR).rglob("*")
+        if path.is_file() and path.suffix.lower() in BOOK_TEXT_SUFFIXES
+    )
+    book_bytes = sum(path.stat().st_size for path in book_text_files)
+    print("-" * 64)
+    print(f"电子书文本文件：{len(book_text_files)} 个，合计 {book_bytes / (1024 * 1024):.2f} MB")
+    for path in book_text_files:
+        relative = path.relative_to(Path(COURSE_BOOK_DIR)).as_posix()
+        print(f"  - {relative}  {path.stat().st_size / 1024:.1f} KB")
+    print(f"电子书总段落数：{stats.get('book_paragraph_count', 0)}")
+    print(
+        f"总chunk数：{stats['chunk_count']}"
+        f"（课程PPT {stats.get('ppt_chunk_count', stats['chunk_count'])}"
+        f" + 电子书 {stats.get('book_chunk_count', 0)}）"
+    )
+    print(f"索引总块数：{stats['chunk_count']}")
     print("-" * 64)
     for file_info in index.metadata.get("files", []):
+        if file_info.get("source_type") == "book":
+            print(
+                f"  [电子书] {file_info['source_file']}  |  {file_info['pages']} 个章节"
+                f"  |  {file_info['chunks']} 个切块"
+            )
+            continue
         print(
             f"  {file_info['source_file']}  |  {file_info['pages']} 页"
             f"  |  {file_info['chunks']} 个切块"

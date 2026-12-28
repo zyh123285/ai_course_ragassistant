@@ -1,6 +1,6 @@
 {
   "index_version": 2,
-  "built_at": "2026-12-26T11:49:50.474224+00:00",
+  "built_at": "2026-12-28T06:24:48.777375+00:00",
   "embedding_backend": "tfidf",
   "embedding_config": {
     "char_ngram_range": [
@@ -21,15 +21,19 @@
     "max_chunk_chars": 500
   },
   "stats": {
-    "file_count": 12,
+    "file_count": 17,
     "pptx_count": 12,
     "pdf_count": 0,
-    "page_count": 618,
-    "chunk_count": 382,
+    "book_count": 5,
+    "book_paragraph_count": 6569,
+    "ppt_chunk_count": 382,
+    "book_chunk_count": 966,
+    "page_count": 826,
+    "chunk_count": 1348,
     "note_page_count": 123,
     "chunk_chars_min": 300,
-    "chunk_chars_max": 497,
-    "chunk_chars_avg": 445.4,
+    "chunk_chars_max": 499,
+    "chunk_chars_avg": 446.6,
     "image_count": 373,
     "image_page_count": 301
   },
@@ -121,6 +125,36 @@
       "source_type": "pptx",
       "pages": 36,
       "chunks": 16
+    },
+    {
+      "source_file": "理解深度学习_part1.md",
+      "source_type": "book",
+      "pages": 48,
+      "chunks": 207
+    },
+    {
+      "source_file": "理解深度学习_part2.md",
+      "source_type": "book",
+      "pages": 43,
+      "chunks": 208
+    },
+    {
+      "source_file": "理解深度学习_part3.md",
+      "source_type": "book",
+      "pages": 37,
+      "chunks": 171
+    },
+    {
+      "source_file": "理解深度学习_part4.md",
+      "source_type": "book",
+      "pages": 47,
+      "chunks": 197
+    },
+    {
+      "source_file": "理解深度学习_part5.md",
+      "source_type": "book",
+      "pages": 33,
+      "chunks": 183
     }
   ],
   "warnings": [],

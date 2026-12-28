@@ -193,6 +193,7 @@ def merge_multi_query_hits(
                 score=float(contributions[chunk_id]),
                 rank=final_rank,
                 score_details=details,
+                source_type=base.source_type,
             )
         )
     return merged
@@ -225,6 +226,10 @@ def expand_neighbor_hits(
     seen_ids = {hit.chunk_id for hit in expanded}
     extra_count = 0
     for base_position, base_hit in enumerate(expanded[:max_base_hits], start=1):
+        # 电子书按标题/段落结构抽取，节号不是课件页码；邻页扩展只服务老师 PPT 的
+        # 同文件 p±1 页上下文，避免额外电子书片段稀释课件命中。
+        if getattr(base_hit, "source_type", "ppt") == "book":
+            continue
         base_rank = base_hit.rank or base_position
         desired_pages = sorted(
             {
@@ -254,6 +259,7 @@ def expand_neighbor_hits(
                             "context_expansion": 1.0,
                             "expanded_from_rank": float(base_rank),
                         },
+                        source_type=chunk.source_type,
                     )
                 )
                 seen_ids.add(chunk.chunk_id)

@@ -1,4 +1,4 @@
-"""扫描课程资料目录，解析 .pptx / .pdf，并对旧版 .ppt 给出明确转换提示。"""
+"""扫描课程资料目录：PPT 解析 .pptx/.pdf；电子书目录支持 .md/.txt/.pdf。"""
 
 from __future__ import annotations
 
@@ -10,12 +10,13 @@ from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pypdf import PdfReader
 
-from .config import COURSE_PPT_DIR
+from .config import BOOK_TEXT_SUFFIXES, COURSE_BOOK_DIR, COURSE_PPT_DIR
 from .models import ParsedDocument, ParsedPage, ScanReport
 from .text_utils import clean_text
 
 
-SUPPORTED_SUFFIXES = {".pptx", ".pdf"}
+SUPPORTED_SUFFIXES = {".pptx", ".pdf"} | set(BOOK_TEXT_SUFFIXES)
+BOOK_SUPPORTED_SUFFIXES = set(BOOK_TEXT_SUFFIXES) | {".pdf"}
 _PLACEHOLDER_TITLE_PREFIXES = (
     "单击此处",
     "点击此处",
@@ -289,17 +290,22 @@ def scan_course_files(source_dir: Path | str = COURSE_PPT_DIR) -> ScanReport:
         if suffix not in SUPPORTED_SUFFIXES:
             continue
         try:
-            if suffix == ".pptx":
+            if suffix in BOOK_TEXT_SUFFIXES:
+                pages = parse_book_text(path)
+                detected_source_type = "book"
+            elif suffix == ".pptx":
                 pages = parse_pptx(path)
+                detected_source_type = "pptx"
             else:
                 pages = parse_pdf(path)
+                detected_source_type = "pdf"
             if not pages:
                 report.warnings.append(f"{relative_name} 没有可解析的页面，已跳过。")
                 continue
             report.documents.append(
                 ParsedDocument(
                     source_file=path.name,
-                    source_type="pptx" if suffix == ".pptx" else "pdf",
+                    source_type=detected_source_type,
                     pages=pages,
                 )
             )
@@ -311,4 +317,107 @@ def scan_course_files(source_dir: Path | str = COURSE_PPT_DIR) -> ScanReport:
         except Exception as exc:
             report.errors.append(f"{relative_name}：{exc}")
 
+    return report
+
+
+_MARKDOWN_HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
+
+
+def parse_book_text(path: Path) -> list[ParsedPage]:
+    """
+    解析电子书抽取出的 Markdown/TXT：ATX 标题作为章节，空行分隔段落。
+
+    只读取本项目的轻量文本格式，不修改或访问原始大 PDF；每个标题下的正文
+    作为一个 ParsedPage，page 是该文件内的顺序节号（非 PDF 原始页码）。
+    """
+
+    try:
+        raw = path.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError as exc:
+        raise DocumentParseError(f"无法读取电子书文本（{type(exc).__name__}）：{exc}") from exc
+    heading_stack: list[tuple[int, str]] = []
+    buffer: list[str] = []
+    pages: list[ParsedPage] = []
+
+    def flush() -> None:
+        nonlocal buffer
+        body = clean_text("\n".join(buffer))
+        buffer = []
+        if not body:
+            return
+        title = " / ".join(text for _level, text in heading_stack).strip()
+        if not title:
+            title = clean_text(path.stem).replace("\n", " ") or path.name
+        pages.append(
+            ParsedPage(
+                source_file=path.name,
+                page=len(pages) + 1,
+                title=title[:180],
+                body=body,
+                notes="",
+            )
+        )
+
+    for line in raw.splitlines():
+        if line.startswith("\\#"):
+            buffer.append(line[1:])
+            continue
+        match = _MARKDOWN_HEADING_RE.match(line)
+        if match:
+            flush()
+            level = len(match.group(1))
+            title = clean_text(match.group(2)).replace("\n", " ").strip()
+            if not title:
+                continue
+            while heading_stack and heading_stack[-1][0] >= level:
+                heading_stack.pop()
+            heading_stack.append((level, title))
+            continue
+        buffer.append(line)
+    flush()
+    return pages
+
+
+def scan_book_files(source_dir: Path | str = COURSE_BOOK_DIR) -> ScanReport:
+    """
+    扫描电子书目录中的 .md/.txt（抽取后的轻量文本）以及 .pdf。
+
+    原始大 PDF 由 extract_course_books.py 在成功后移到 data/course_books_raw/，
+    该备份目录不在本函数的扫描范围内。
+    """
+
+    root = Path(source_dir)
+    report = ScanReport()
+    if not root.exists():
+        report.warnings.append(f"电子书目录不存在：{root}。")
+        return report
+    candidates = sorted(
+        (path for path in root.rglob("*") if path.is_file()),
+        key=lambda path: (path.suffix.lower() not in BOOK_TEXT_SUFFIXES, str(path.relative_to(root)).lower()),
+    )
+    for path in candidates:
+        if path.name.startswith("~$"):
+            continue
+        suffix = path.suffix.lower()
+        if suffix not in BOOK_SUPPORTED_SUFFIXES:
+            continue
+        relative_name = path.relative_to(root).as_posix()
+        try:
+            pages = parse_pdf(path) if suffix == ".pdf" else parse_book_text(path)
+            if not pages:
+                report.warnings.append(f"{relative_name} 没有可检索的段落，已跳过。")
+                continue
+            report.documents.append(
+                ParsedDocument(
+                    source_file=path.name,
+                    source_type="book",
+                    pages=pages,
+                )
+            )
+            if all(not page.body.strip() for page in pages):
+                report.warnings.append(
+                    f"{relative_name} 未提取到可检索正文，已保留空章节记录。"
+                )
+        except Exception as exc:
+            report.errors.append(f"{relative_name}：{exc}")
     return report

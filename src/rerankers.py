@@ -98,6 +98,7 @@ class RRFReranker(Reranker):
                     score=float(contributions[chunk_id]),
                     rank=final_rank,
                     score_details=details[chunk_id],
+                    source_type=base.source_type,
                 )
             )
         return results

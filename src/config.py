@@ -13,12 +13,19 @@ from dotenv import dotenv_values
 # 所有相对路径都以项目根目录为基准，避免从 PyCharm 或任意终端目录启动时失配。
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 COURSE_PPT_DIR = PROJECT_ROOT / "data" / "course_ppts"
+COURSE_BOOK_DIR = PROJECT_ROOT / "data" / "course_books"
+COURSE_BOOK_RAW_DIR = PROJECT_ROOT / "data" / "course_books_raw"
 INDEX_DIR = PROJECT_ROOT / "storage" / "index"
 RESULTS_DIR = PROJECT_ROOT / "results"
 QUERY_LOG_PATH = PROJECT_ROOT / "storage" / "query_log.jsonl"
 IMAGE_DIR = PROJECT_ROOT / "storage" / "images"
 IMAGE_MAP_PATH = PROJECT_ROOT / "storage" / "image_map.json"
 ENV_PATH = PROJECT_ROOT / ".env"
+
+# 电子书处理：原始大 PDF 备份目录不参与扫描/提交；抽取后的 Markdown 每卷不得超过 5MB。
+MAX_BOOK_TEXT_BYTES = 5 * 1024 * 1024
+BOOK_TEXT_SUFFIXES = {".md", ".txt"}
+PDF_BOOK_SUFFIX = ".pdf"
 
 # 切块目标：约 450 字一块，相邻块重叠约 50 字，最大不超过 500 字。
 CHUNK_SIZE = 450
@@ -79,6 +86,16 @@ MODE_SHORT_LABELS: dict[str, str] = {
     "hybrid_rrf": "混合+RRF",
 }
 DEFAULT_MODE = "hybrid_rrf"
+
+# 混合知识源配置：有 PPT 命中时至少保留约 60% 的结果给老师课件，电子书最多约 40%；
+# 如果只有单一来源有命中（如电子书独有主题），则自动回退到该来源的结果。
+KNOWLEDGE_SOURCE_SCOPES: dict[str, str] = {
+    "all": "全部知识源",
+    "ppt": "仅课程 PPT",
+    "book": "仅电子书",
+}
+DEFAULT_SOURCE_SCOPE = "all"
+PPT_SOURCE_MIN_SHARE = 0.6
 
 # 回答模式：quick 保持原有单路检索 + 简洁 Prompt；deep 启用多查询、邻页扩展与结构化 Prompt。
 ANSWER_MODES: dict[str, str] = {

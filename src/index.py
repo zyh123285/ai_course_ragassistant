@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Sequence
@@ -13,6 +14,7 @@ from .chunking import chunk_documents
 from .config import (
     CHUNK_OVERLAP,
     CHUNK_SIZE,
+    COURSE_BOOK_DIR,
     COURSE_PPT_DIR,
     IMAGE_DIR,
     IMAGE_MAP_PATH,
@@ -21,7 +23,7 @@ from .config import (
     MAX_CHUNK_CHARS,
     MIN_CHUNK_CHARS,
 )
-from .documents import scan_course_files
+from .documents import scan_book_files, scan_course_files
 from .embeddings import (
     BGEEmbeddingBackend,
     EmbeddingBackend,
@@ -91,6 +93,16 @@ def _build_metadata(
     ]
     pptx_count = sum(1 for document in report.documents if document.source_type == "pptx")
     pdf_count = sum(1 for document in report.documents if document.source_type == "pdf")
+    book_count = sum(1 for document in report.documents if document.source_type == "book")
+    book_paragraph_count = sum(
+        1
+        for document in report.documents
+        if document.source_type == "book"
+        for page in document.pages
+        for block in re.split(r"\n\s*\n", page.body or "")
+        if block.strip()
+    )
+    book_chunk_count = sum(1 for chunk in chunks if chunk.source_type == "book")
     return {
         "index_version": INDEX_VERSION,
         "built_at": datetime.now(timezone.utc).isoformat(),
@@ -106,6 +118,10 @@ def _build_metadata(
             "file_count": len(report.documents),
             "pptx_count": pptx_count,
             "pdf_count": pdf_count,
+            "book_count": book_count,
+            "book_paragraph_count": book_paragraph_count,
+            "ppt_chunk_count": len(chunks) - book_chunk_count,
+            "book_chunk_count": book_chunk_count,
             "page_count": sum(len(document.pages) for document in report.documents),
             "chunk_count": len(chunks),
             "note_page_count": note_page_count,
@@ -156,6 +172,7 @@ class KnowledgeIndex:
         cls,
         source_dir: Path | str = COURSE_PPT_DIR,
         *,
+        book_dir: Path | str | None = None,
         use_bge: bool | None = None,
         chunk_size: int = CHUNK_SIZE,
         overlap: int = CHUNK_OVERLAP,
@@ -165,8 +182,24 @@ class KnowledgeIndex:
         """扫描资料、切块、向量化并返回索引与扫描报告（不写磁盘）。"""
 
         report = scan_course_files(source_dir)
+        # 默认对真实课程 PPT 目录自动附带电子书目录；显式传入其他 source_dir 的
+        # 单元测试/独立索引保持“目录隔离”，除非同时显式传入 book_dir。
+        resolved_book_dir = book_dir
+        if (
+            resolved_book_dir is None
+            and Path(source_dir).resolve() == Path(COURSE_PPT_DIR).resolve()
+        ):
+            resolved_book_dir = COURSE_BOOK_DIR
+        if resolved_book_dir is not None:
+            book_report = scan_book_files(resolved_book_dir)
+            report.documents.extend(book_report.documents)
+            report.warnings.extend(book_report.warnings)
+            report.errors.extend(book_report.errors)
         if not report.documents:
-            details = "；".join(report.warnings + report.errors) or "目录中没有 .pptx / .pdf 课程资料"
+            details = (
+                "；".join(report.warnings + report.errors)
+                or "目录中没有 .pptx/.pdf 课件或 .md/.txt/.pdf 电子书资料"
+            )
             raise IndexBuildError(f"没有可用于构建索引的课程资料。{details}")
         chunks = chunk_documents(
             report.documents,
@@ -265,6 +298,7 @@ def build_and_save_index(
     source_dir: Path | str = COURSE_PPT_DIR,
     index_dir: Path | str = INDEX_DIR,
     *,
+    book_dir: Path | str | None = None,
     image_dir: Path | str = IMAGE_DIR,
     image_map_path: Path | str = IMAGE_MAP_PATH,
     extract_images: bool = True,
@@ -272,7 +306,7 @@ def build_and_save_index(
 ) -> tuple[KnowledgeIndex, ScanReport]:
     """一步完成文本索引 + 配图提取 + 保存；脚本与 Streamlit 重建按钮共用此入口。"""
 
-    index, report = KnowledgeIndex.build(source_dir=source_dir)
+    index, report = KnowledgeIndex.build(source_dir=source_dir, book_dir=book_dir)
     if extract_images:
         try:
             records, image_stats = extract_image_map(

@@ -175,12 +175,20 @@ class CloudStartupAndFilesTests(unittest.TestCase):
         active_lines = [
             line.strip() for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#")
         ]
-        for required in (".env", ".venv/", "__pycache__/", ".idea/", ".streamlit/secrets.toml"):
+        for required in (
+            ".env",
+            ".venv/",
+            "__pycache__/",
+            ".idea/",
+            ".streamlit/secrets.toml",
+            "data/course_books_raw/",
+        ):
             self.assertIn(required, active_lines)
         self.assertNotIn("storage/", active_lines)
         self.assertNotIn("storage/index/", active_lines)
         self.assertNotIn("storage/images/", active_lines)
         self.assertNotIn("data/course_ppts/", active_lines)
+        self.assertNotIn("data/course_books/", active_lines)
         self.assertIn("storage/query_log.jsonl", active_lines)
 
     def test_requirements_parse_and_match_installed_versions(self) -> None:
